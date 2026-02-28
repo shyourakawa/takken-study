@@ -1,0 +1,1034 @@
+<!DOCTYPE html>
+<html lang="ja">
+
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>宅建過去問マスター</title>
+    <meta name="description" content="宅建試験の過去問を効率的に学習するためのWebアプリ">
+    <!-- Tailwind CSS CDN -->
+    <script src="https://cdn.tailwindcss.com"></script>
+    <script>
+        tailwind.config = {
+            theme: {
+                extend: {
+                    colors: {
+                        // カスタムカラーパレット
+                        primary: {
+                            50: '#eef2ff',
+                            100: '#e0e7ff',
+                            200: '#c7d2fe',
+                            300: '#a5b4fc',
+                            400: '#818cf8',
+                            500: '#6366f1',
+                            600: '#4f46e5',
+                            700: '#4338ca',
+                            800: '#3730a3',
+                            900: '#312e81',
+                        },
+                        accent: {
+                            50: '#fdf4ff',
+                            100: '#fae8ff',
+                            200: '#f5d0fe',
+                            300: '#f0abfc',
+                            400: '#e879f9',
+                            500: '#d946ef',
+                            600: '#c026d3',
+                            700: '#a21caf',
+                        },
+                        surface: {
+                            50: '#f8fafc',
+                            100: '#f1f5f9',
+                            200: '#e2e8f0',
+                            700: '#334155',
+                            800: '#1e293b',
+                            900: '#0f172a',
+                            950: '#020617',
+                        }
+                    },
+                    fontFamily: {
+                        sans: ['Inter', 'Noto Sans JP', 'sans-serif'],
+                    },
+                }
+            }
+        }
+    </script>
+    <!-- Google Fonts -->
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link
+        href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&family=Noto+Sans+JP:wght@400;500;600;700&display=swap"
+        rel="stylesheet">
+
+    <style>
+        /* ベーススタイル */
+        body {
+            font-family: 'Inter', 'Noto Sans JP', sans-serif;
+            background: linear-gradient(135deg, #0f172a 0%, #1e1b4b 50%, #0f172a 100%);
+            min-height: 100vh;
+        }
+
+        /* グラスモーフィズム効果 */
+        .glass {
+            background: rgba(255, 255, 255, 0.06);
+            backdrop-filter: blur(20px);
+            -webkit-backdrop-filter: blur(20px);
+            border: 1px solid rgba(255, 255, 255, 0.1);
+        }
+
+        .glass-light {
+            background: rgba(255, 255, 255, 0.08);
+            backdrop-filter: blur(10px);
+            -webkit-backdrop-filter: blur(10px);
+            border: 1px solid rgba(255, 255, 255, 0.08);
+        }
+
+        /* アニメーション */
+        @keyframes fadeInUp {
+            from {
+                opacity: 0;
+                transform: translateY(20px);
+            }
+
+            to {
+                opacity: 1;
+                transform: translateY(0);
+            }
+        }
+
+        @keyframes fadeIn {
+            from {
+                opacity: 0;
+            }
+
+            to {
+                opacity: 1;
+            }
+        }
+
+        @keyframes slideInRight {
+            from {
+                opacity: 0;
+                transform: translateX(30px);
+            }
+
+            to {
+                opacity: 1;
+                transform: translateX(0);
+            }
+        }
+
+        @keyframes pulse-glow {
+
+            0%,
+            100% {
+                box-shadow: 0 0 20px rgba(99, 102, 241, 0.3);
+            }
+
+            50% {
+                box-shadow: 0 0 40px rgba(99, 102, 241, 0.6);
+            }
+        }
+
+        @keyframes shimmer {
+            0% {
+                background-position: -200% center;
+            }
+
+            100% {
+                background-position: 200% center;
+            }
+        }
+
+        .animate-fade-in-up {
+            animation: fadeInUp 0.5s ease-out forwards;
+        }
+
+        .animate-fade-in {
+            animation: fadeIn 0.4s ease-out forwards;
+        }
+
+        .animate-slide-in {
+            animation: slideInRight 0.4s ease-out forwards;
+        }
+
+        /* ボタンホバーエフェクト */
+        .btn-primary {
+            background: linear-gradient(135deg, #6366f1 0%, #8b5cf6 100%);
+            transition: all 0.3s ease;
+            position: relative;
+            overflow: hidden;
+        }
+
+        .btn-primary::before {
+            content: '';
+            position: absolute;
+            top: 0;
+            left: -100%;
+            width: 100%;
+            height: 100%;
+            background: linear-gradient(90deg, transparent, rgba(255, 255, 255, 0.15), transparent);
+            transition: left 0.5s ease;
+        }
+
+        .btn-primary:hover::before {
+            left: 100%;
+        }
+
+        .btn-primary:hover {
+            transform: translateY(-2px);
+            box-shadow: 0 8px 25px rgba(99, 102, 241, 0.4);
+        }
+
+        .btn-primary:active {
+            transform: translateY(0);
+        }
+
+        /* 選択肢ボタン */
+        .option-btn {
+            transition: all 0.25s ease;
+            position: relative;
+            overflow: hidden;
+        }
+
+        .option-btn:hover:not(.selected):not(.disabled) {
+            transform: translateX(4px);
+            background: rgba(255, 255, 255, 0.12);
+            border-color: rgba(129, 140, 248, 0.5);
+        }
+
+        .option-btn:active:not(.disabled) {
+            transform: scale(0.98);
+        }
+
+        .option-btn.correct {
+            background: rgba(34, 197, 94, 0.15) !important;
+            border-color: #22c55e !important;
+        }
+
+        .option-btn.incorrect {
+            background: rgba(239, 68, 68, 0.15) !important;
+            border-color: #ef4444 !important;
+        }
+
+        .option-btn.correct-answer {
+            background: rgba(34, 197, 94, 0.1) !important;
+            border-color: rgba(34, 197, 94, 0.5) !important;
+        }
+
+        .option-btn.disabled {
+            cursor: default;
+            opacity: 0.8;
+        }
+
+        /* プログレスバー */
+        .progress-bar {
+            transition: width 0.6s cubic-bezier(0.4, 0, 0.2, 1);
+        }
+
+        /* 分野バッジカラー */
+        .badge-takken {
+            background: linear-gradient(135deg, #3b82f6, #6366f1);
+        }
+
+        .badge-kenri {
+            background: linear-gradient(135deg, #f59e0b, #ef4444);
+        }
+
+        .badge-hourei {
+            background: linear-gradient(135deg, #10b981, #059669);
+        }
+
+        .badge-zei {
+            background: linear-gradient(135deg, #8b5cf6, #d946ef);
+        }
+
+        /* 難易度バッジ */
+        .diff-easy {
+            color: #34d399;
+            border-color: rgba(52, 211, 153, 0.3);
+            background: rgba(52, 211, 153, 0.1);
+        }
+
+        .diff-normal {
+            color: #fbbf24;
+            border-color: rgba(251, 191, 36, 0.3);
+            background: rgba(251, 191, 36, 0.1);
+        }
+
+        .diff-hard {
+            color: #f87171;
+            border-color: rgba(248, 113, 113, 0.3);
+            background: rgba(248, 113, 113, 0.1);
+        }
+
+        /* スクロールバー */
+        ::-webkit-scrollbar {
+            width: 4px;
+        }
+
+        ::-webkit-scrollbar-track {
+            background: transparent;
+        }
+
+        ::-webkit-scrollbar-thumb {
+            background: rgba(99, 102, 241, 0.3);
+            border-radius: 2px;
+        }
+
+        /* 画面切り替え */
+        .screen {
+            display: none;
+        }
+
+        .screen.active {
+            display: block;
+        }
+    </style>
+</head>
+
+<body class="text-white">
+    <div class="max-w-lg mx-auto px-4 py-6 min-h-screen flex flex-col">
+
+        <!-- ============================= -->
+        <!-- スタート画面 -->
+        <!-- ============================= -->
+        <div id="screen-start" class="screen active flex-1 flex flex-col">
+            <!-- ヘッダー -->
+            <div class="text-center mb-8 animate-fade-in-up">
+                <div
+                    class="inline-flex items-center justify-center w-16 h-16 rounded-2xl bg-gradient-to-br from-primary-500 to-accent-500 mb-4 shadow-lg shadow-primary-500/30">
+                    <svg class="w-8 h-8 text-white" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                        <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2"
+                            d="M12 6.253v13m0-13C10.832 5.477 9.246 5 7.5 5S4.168 5.477 3 6.253v13C4.168 18.477 5.754 18 7.5 18s3.332.477 4.5 1.253m0-13C13.168 5.477 14.754 5 16.5 5c1.747 0 3.332.477 4.5 1.253v13C19.832 18.477 18.247 18 16.5 18c-1.746 0-3.332.477-4.5 1.253" />
+                    </svg>
+                </div>
+                <h1
+                    class="text-3xl font-extrabold bg-gradient-to-r from-primary-300 via-accent-300 to-primary-300 bg-clip-text text-transparent">
+                    宅建過去問マスター
+                </h1>
+                <p class="text-surface-200/60 text-sm mt-2">効率的に合格を目指す学習アプリ</p>
+            </div>
+
+            <!-- 学習統計カード -->
+            <div class="glass rounded-2xl p-5 mb-5 animate-fade-in-up" style="animation-delay: 0.1s">
+                <h2 class="text-sm font-semibold text-surface-200/60 uppercase tracking-wider mb-4">📊 学習の記録</h2>
+                <div class="grid grid-cols-3 gap-4">
+                    <div class="text-center">
+                        <div id="stat-total" class="text-2xl font-bold text-primary-300">0</div>
+                        <div class="text-xs text-surface-200/50 mt-1">回答数</div>
+                    </div>
+                    <div class="text-center">
+                        <div id="stat-rate" class="text-2xl font-bold text-emerald-400">--%</div>
+                        <div class="text-xs text-surface-200/50 mt-1">正答率</div>
+                    </div>
+                    <div class="text-center">
+                        <div id="stat-review" class="text-2xl font-bold text-amber-400">0</div>
+                        <div class="text-xs text-surface-200/50 mt-1">要復習</div>
+                    </div>
+                </div>
+            </div>
+
+            <!-- 分野別進捗 -->
+            <div class="glass rounded-2xl p-5 mb-5 animate-fade-in-up" style="animation-delay: 0.2s">
+                <h2 class="text-sm font-semibold text-surface-200/60 uppercase tracking-wider mb-4">📈 分野別の進捗</h2>
+                <div class="space-y-4">
+                    <!-- 宅建業法 -->
+                    <div>
+                        <div class="flex justify-between items-center mb-1.5">
+                            <span class="text-sm font-medium flex items-center gap-2">
+                                <span class="inline-block w-2.5 h-2.5 rounded-full badge-takken"></span>
+                                宅建業法
+                            </span>
+                            <span id="progress-takken" class="text-xs text-surface-200/50">0/0問</span>
+                        </div>
+                        <div class="w-full h-2 bg-surface-800 rounded-full overflow-hidden">
+                            <div id="bar-takken" class="progress-bar h-full badge-takken rounded-full"
+                                style="width: 0%"></div>
+                        </div>
+                    </div>
+                    <!-- 権利関係 -->
+                    <div>
+                        <div class="flex justify-between items-center mb-1.5">
+                            <span class="text-sm font-medium flex items-center gap-2">
+                                <span class="inline-block w-2.5 h-2.5 rounded-full badge-kenri"></span>
+                                権利関係
+                            </span>
+                            <span id="progress-kenri" class="text-xs text-surface-200/50">0/0問</span>
+                        </div>
+                        <div class="w-full h-2 bg-surface-800 rounded-full overflow-hidden">
+                            <div id="bar-kenri" class="progress-bar h-full badge-kenri rounded-full" style="width: 0%">
+                            </div>
+                        </div>
+                    </div>
+                    <!-- 法令上の制限 -->
+                    <div>
+                        <div class="flex justify-between items-center mb-1.5">
+                            <span class="text-sm font-medium flex items-center gap-2">
+                                <span class="inline-block w-2.5 h-2.5 rounded-full badge-hourei"></span>
+                                法令上の制限
+                            </span>
+                            <span id="progress-hourei" class="text-xs text-surface-200/50">0/0問</span>
+                        </div>
+                        <div class="w-full h-2 bg-surface-800 rounded-full overflow-hidden">
+                            <div id="bar-hourei" class="progress-bar h-full badge-hourei rounded-full"
+                                style="width: 0%"></div>
+                        </div>
+                    </div>
+                    <!-- 税・その他 -->
+                    <div>
+                        <div class="flex justify-between items-center mb-1.5">
+                            <span class="text-sm font-medium flex items-center gap-2">
+                                <span class="inline-block w-2.5 h-2.5 rounded-full badge-zei"></span>
+                                税・その他
+                            </span>
+                            <span id="progress-zei" class="text-xs text-surface-200/50">0/0問</span>
+                        </div>
+                        <div class="w-full h-2 bg-surface-800 rounded-full overflow-hidden">
+                            <div id="bar-zei" class="progress-bar h-full badge-zei rounded-full" style="width: 0%">
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+
+            <!-- スタートボタン -->
+            <div class="mt-auto animate-fade-in-up" style="animation-delay: 0.3s">
+                <button id="btn-start" onclick="startQuiz()"
+                    class="btn-primary w-full py-4 rounded-2xl text-lg font-bold text-white shadow-lg">
+                    🚀 学習を始める
+                </button>
+                <button onclick="resetData()"
+                    class="w-full py-3 mt-3 rounded-xl text-sm text-surface-200/40 hover:text-surface-200/70 transition-colors">
+                    🗑️ 学習データをリセット
+                </button>
+            </div>
+        </div>
+
+        <!-- ============================= -->
+        <!-- クイズ画面 -->
+        <!-- ============================= -->
+        <div id="screen-quiz" class="screen flex-1 flex flex-col">
+            <!-- クイズヘッダー -->
+            <div class="flex items-center justify-between mb-4 animate-fade-in">
+                <button onclick="showScreen('start')"
+                    class="flex items-center gap-1 text-surface-200/50 hover:text-white transition-colors text-sm">
+                    <svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                        <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M15 19l-7-7 7-7" />
+                    </svg>
+                    ホーム
+                </button>
+                <div class="flex items-center gap-2">
+                    <span id="quiz-counter" class="text-sm text-surface-200/50">1 / 5</span>
+                </div>
+            </div>
+
+            <!-- プログレスバー -->
+            <div class="w-full h-1.5 bg-surface-800 rounded-full overflow-hidden mb-5">
+                <div id="quiz-progress"
+                    class="progress-bar h-full bg-gradient-to-r from-primary-500 to-accent-500 rounded-full"
+                    style="width: 0%"></div>
+            </div>
+
+            <!-- 問題カード -->
+            <div class="glass rounded-2xl p-5 mb-5 animate-slide-in">
+                <!-- 分野・難易度バッジ -->
+                <div class="flex items-center gap-2 mb-4">
+                    <span id="quiz-field-badge"
+                        class="badge-takken text-xs font-semibold px-3 py-1 rounded-full text-white">宅建業法</span>
+                    <span id="quiz-diff-badge"
+                        class="diff-easy text-xs font-medium px-2.5 py-0.5 rounded-full border">易</span>
+                    <span id="quiz-year" class="text-xs text-surface-200/40 ml-auto">2023年</span>
+                </div>
+
+                <!-- 問題文 -->
+                <p id="quiz-question" class="text-base leading-relaxed font-medium text-surface-50">
+                    ここに問題文が表示されます。
+                </p>
+            </div>
+
+            <!-- 選択肢 -->
+            <div id="quiz-options" class="space-y-3 mb-5">
+                <!-- JavaScriptで動的に生成 -->
+            </div>
+
+            <!-- 解説エリア（初期非表示） -->
+            <div id="quiz-explanation" class="hidden glass rounded-2xl p-5 mb-5 animate-fade-in-up">
+                <div id="quiz-result-icon" class="flex items-center gap-2 mb-3">
+                    <!-- 正解/不正解アイコン -->
+                </div>
+                <p id="quiz-explanation-text" class="text-sm leading-relaxed text-surface-200/80"></p>
+            </div>
+
+            <!-- 次へボタン -->
+            <div class="mt-auto">
+                <button id="btn-next" onclick="nextQuestion()"
+                    class="hidden btn-primary w-full py-4 rounded-2xl text-lg font-bold text-white shadow-lg animate-fade-in-up">
+                    次の問題へ →
+                </button>
+            </div>
+        </div>
+
+        <!-- ============================= -->
+        <!-- 結果画面 -->
+        <!-- ============================= -->
+        <div id="screen-result" class="screen flex-1 flex flex-col">
+            <div class="flex-1 flex flex-col items-center justify-center text-center animate-fade-in-up">
+                <div
+                    class="inline-flex items-center justify-center w-20 h-20 rounded-full bg-gradient-to-br from-primary-500 to-accent-500 mb-6 shadow-lg shadow-primary-500/30">
+                    <svg class="w-10 h-10 text-white" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                        <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2"
+                            d="M9 12l2 2 4-4m6 2a9 9 0 11-18 0 9 9 0 0118 0z" />
+                    </svg>
+                </div>
+                <h2 class="text-2xl font-bold mb-2">セッション完了！</h2>
+                <p class="text-surface-200/60 mb-8">お疲れさまでした 🎉</p>
+
+                <div class="glass rounded-2xl p-6 w-full max-w-xs mb-6">
+                    <div class="grid grid-cols-2 gap-6">
+                        <div>
+                            <div id="result-correct" class="text-3xl font-bold text-emerald-400">0</div>
+                            <div class="text-xs text-surface-200/50 mt-1">正解数</div>
+                        </div>
+                        <div>
+                            <div id="result-total" class="text-3xl font-bold text-primary-300">0</div>
+                            <div class="text-xs text-surface-200/50 mt-1">出題数</div>
+                        </div>
+                    </div>
+                    <div class="mt-4 pt-4 border-t border-white/10">
+                        <div id="result-rate"
+                            class="text-4xl font-extrabold bg-gradient-to-r from-primary-300 to-accent-300 bg-clip-text text-transparent">
+                            0%</div>
+                        <div class="text-xs text-surface-200/50 mt-1">今回の正答率</div>
+                    </div>
+                </div>
+            </div>
+
+            <div class="space-y-3">
+                <button onclick="startQuiz()"
+                    class="btn-primary w-full py-4 rounded-2xl text-lg font-bold text-white shadow-lg">
+                    🔄 もう一度学習する
+                </button>
+                <button onclick="showScreen('start')"
+                    class="w-full py-3 rounded-xl text-sm text-surface-200/50 hover:text-white transition-colors glass-light">
+                    ホームに戻る
+                </button>
+            </div>
+        </div>
+
+    </div>
+
+    <script>
+        // =====================================================
+        // 📚 問題データ（JSON配列）
+        // =====================================================
+        // ここに問題を追加・編集してください。
+        // 各フィールドの説明:
+        //   id:                   問題の一意なID（重複不可）
+        //   year:                 出題年度
+        //   field:                分野（"宅建業法" | "権利関係" | "法令上の制限" | "税・その他"）
+        //   difficulty:           難易度（"易" | "標準" | "難"）
+        //   question:             問題文
+        //   options:              選択肢の配列（4つ）
+        //   correct_answer_index: 正解の選択肢インデックス（0〜3）
+        //   explanation:          解説文（法改正があれば更新）
+        //
+        // 【問題の追加方法】
+        //   下の配列に同じ形式のオブジェクトを追加するだけでOKです。
+        //   例: { id: 6, year: 2024, field: "権利関係", ... }
+        // =====================================================
+
+        const QUESTIONS = [
+            {
+                id: 1,
+                year: 2023,
+                field: "宅建業法",
+                difficulty: "易",
+                question: "宅地建物取引業の免許に関する次の記述のうち、正しいものはどれか。",
+                options: [
+                    "宅地建物取引業の免許の有効期間は5年であり、免許の更新の申請は、有効期間満了の日の90日前から30日前までの間に行わなければならない。",
+                    "宅地建物取引業の免許の有効期間は3年であり、更新手続を怠った場合、免許は自動的に失効する。",
+                    "宅地建物取引業の免許は、個人のみが取得でき、法人は取得できない。",
+                    "宅地建物取引業を営もうとする者は、国土交通大臣の免許のみ受ければよい。"
+                ],
+                correct_answer_index: 0,
+                explanation: "宅建業の免許の有効期間は5年です（宅建業法第3条第3項）。更新申請は有効期間満了の日の90日前から30日前までに行う必要があります。選択肢2は有効期間「3年」が誤り、選択肢3は法人も免許を取得できるので誤り、選択肢4は都道府県知事免許もあるので誤りです。"
+            },
+            {
+                id: 2,
+                year: 2023,
+                field: "宅建業法",
+                difficulty: "易",
+                question: "宅地建物取引士に関する次の記述のうち、正しいものはどれか。",
+                options: [
+                    "宅地建物取引士証の有効期間は10年である。",
+                    "宅地建物取引士は、重要事項の説明を行うときは、相手方に対し、宅地建物取引士証を提示しなければならない。",
+                    "宅地建物取引士の登録は、試験に合格すれば自動的に行われる。",
+                    "宅地建物取引士は、専任の宅地建物取引士でなくても重要事項説明書に記名押印できる。"
+                ],
+                correct_answer_index: 1,
+                explanation: "宅地建物取引士は、重要事項の説明を行う際に、宅地建物取引士証を相手方に提示する義務があります（宅建業法第35条第4項）。選択肢1は有効期間は「5年」が正しく、選択肢3は登録申請が必要で自動ではなく、選択肢4は専任でなくても記名はできますが押印は現在不要（令和4年改正）です。"
+            },
+            {
+                id: 3,
+                year: 2022,
+                field: "宅建業法",
+                difficulty: "易",
+                question: "宅地建物取引業者が行う重要事項説明（35条書面）に関する次の記述のうち、正しいものはどれか。",
+                options: [
+                    "重要事項の説明は、契約が成立した後に行えばよい。",
+                    "重要事項の説明は、宅地建物取引士でなくても行うことができる。",
+                    "重要事項説明書には、宅地建物取引士の記名が必要である。",
+                    "重要事項の説明は口頭のみで行い、書面を交付する必要はない。"
+                ],
+                correct_answer_index: 2,
+                explanation: "重要事項説明書（35条書面）には、宅地建物取引士の記名が必要です（宅建業法第35条第5項、令和4年改正により押印は不要に）。選択肢1は契約「前」に行う必要があり、選択肢2は宅地建物取引士が行う必要があり、選択肢4は書面の交付が必要です。"
+            },
+            {
+                id: 4,
+                year: 2022,
+                field: "宅建業法",
+                difficulty: "標準",
+                question: "宅地建物取引業者Aが自ら売主として、宅地建物取引業者でないBとの間で宅地の売買契約を締結する場合における、手付金に関する次の記述のうち、宅地建物取引業法の規定に違反しないものはどれか。",
+                options: [
+                    "Aは、売買代金の額の30%に相当する額の手付金を受領した。",
+                    "Aは、売買代金の額の20%に相当する額の手付金を受領した。",
+                    "Aは、手付金を受領した後、Bが手付解除を申し出たが、既に履行に着手していたのでこれを拒否した。",
+                    "Aは、手付金の受領後、その全額を自己の事業資金に充てた。"
+                ],
+                correct_answer_index: 1,
+                explanation: "宅建業者が自ら売主となる場合、受領できる手付金の額は売買代金の20%が上限です（宅建業法第39条第1項）。選択肢1は30%で上限を超え違反、選択肢3は売主からの手付解除拒否は状況により判断が異なりますが買主の手付解除権の制限は原則として8種制限に該当、選択肢4は保全措置が必要な場合があります。"
+            },
+            {
+                id: 5,
+                year: 2023,
+                field: "宅建業法",
+                difficulty: "易",
+                question: "営業保証金に関する次の記述のうち、正しいものはどれか。",
+                options: [
+                    "宅地建物取引業者は、営業保証金を主たる事務所のもよりの供託所に供託しなければならない。",
+                    "営業保証金の額は、主たる事務所につき500万円、従たる事務所1つにつき500万円である。",
+                    "宅地建物取引業者は、営業保証金を供託した後でなければ、事業を開始してはならない。",
+                    "営業保証金は、現金でのみ供託することができ、有価証券による供託は認められない。"
+                ],
+                correct_answer_index: 0,
+                explanation: "営業保証金は、主たる事務所のもよりの供託所に供託しなければなりません（宅建業法第25条第1項）。選択肢2は従たる事務所は「250万円」が正しく、選択肢3は概ね正しいですが届出をして免許権者からの確認を受ける必要もあります（第25条第5項）。選択肢4は有価証券でも供託可能です（第25条第3項）。正しい記述は選択肢1です。"
+            }
+        ];
+
+
+        // =====================================================
+        // 🔧 アプリケーションの状態管理
+        // =====================================================
+
+        // LocalStorageのキー
+        const STORAGE_KEY = 'takken_study_data';
+
+        /**
+         * 学習データをLocalStorageから読み込む
+         * @returns {Object} 学習データオブジェクト
+         */
+        function loadStudyData() {
+            try {
+                const data = localStorage.getItem(STORAGE_KEY);
+                if (data) {
+                    return JSON.parse(data);
+                }
+            } catch (e) {
+                console.warn('学習データの読み込みに失敗しました:', e);
+            }
+            // 初期データ
+            return {
+                // 各問題ごとの学習記録: { [問題ID]: { correct: 正解数, wrong: 不正解数, reviewNeeded: 要復習フラグ } }
+                questionStats: {},
+                // 全体の統計
+                totalAnswered: 0,
+                totalCorrect: 0
+            };
+        }
+
+        /**
+         * 学習データをLocalStorageに保存する
+         * @param {Object} data - 保存する学習データ
+         */
+        function saveStudyData(data) {
+            try {
+                localStorage.setItem(STORAGE_KEY, JSON.stringify(data));
+            } catch (e) {
+                console.warn('学習データの保存に失敗しました:', e);
+            }
+        }
+
+        // アプリの状態
+        let studyData = loadStudyData();
+        let currentSession = {
+            questions: [],        // 今回のセッションで出題する問題リスト
+            currentIndex: 0,      // 現在の問題インデックス
+            correctCount: 0,      // セッション内の正解数
+            answered: false        // 現在の問題に回答済みか
+        };
+
+
+        // =====================================================
+        // 🎯 学習アルゴリズム
+        // =====================================================
+
+        // 分野ごとの出題ウェイト（宅建業法 > 法令上の制限・税 > 権利関係）
+        const FIELD_WEIGHTS = {
+            '宅建業法': 5,
+            '法令上の制限': 3,
+            '税・その他': 3,
+            '権利関係': 2
+        };
+
+        // 難易度の優先順位（易 > 標準 > 難）
+        const DIFFICULTY_ORDER = { '易': 0, '標準': 1, '難': 2 };
+
+        /**
+         * 出題する問題を選択するアルゴリズム
+         * 1. 要復習フラグが立っている問題を最優先
+         * 2. 分野の重み付けに基づいて出題割合を調整
+         * 3. 各分野内で難易度「易」から順に出題
+         * @param {number} count - 出題数
+         * @returns {Array} 出題する問題の配列
+         */
+        function selectQuestions(count) {
+            // 出題可能な問題数
+            const available = QUESTIONS.length;
+            const actualCount = Math.min(count, available);
+
+            // ステップ1: 要復習問題を収集
+            const reviewQuestions = QUESTIONS.filter(q => {
+                const stat = studyData.questionStats[q.id];
+                return stat && stat.reviewNeeded;
+            });
+
+            // ステップ2: 未回答・復習不要の問題を分野・難易度で並び替え
+            const otherQuestions = QUESTIONS.filter(q => {
+                const stat = studyData.questionStats[q.id];
+                return !stat || !stat.reviewNeeded;
+            });
+
+            // 分野のウェイトと難易度でソート
+            otherQuestions.sort((a, b) => {
+                // まず分野の優先度（ウェイトが高い方が先）
+                const weightDiff = (FIELD_WEIGHTS[b.field] || 1) - (FIELD_WEIGHTS[a.field] || 1);
+                if (weightDiff !== 0) return weightDiff;
+
+                // 次に難易度（易 → 標準 → 難）
+                const diffDiff = (DIFFICULTY_ORDER[a.difficulty] || 0) - (DIFFICULTY_ORDER[b.difficulty] || 0);
+                if (diffDiff !== 0) return diffDiff;
+
+                // 最後に、正解回数が少ない問題を優先
+                const statA = studyData.questionStats[a.id];
+                const statB = studyData.questionStats[b.id];
+                const correctA = statA ? statA.correct : 0;
+                const correctB = statB ? statB.correct : 0;
+                return correctA - correctB;
+            });
+
+            // ステップ3: 要復習を先に、残りを後に結合
+            const combined = [...reviewQuestions, ...otherQuestions];
+
+            // 指定数だけ取得（シャッフルはしない＝アルゴリズム順で出題）
+            return combined.slice(0, actualCount);
+        }
+
+
+        // =====================================================
+        // 🖥️ UI制御
+        // =====================================================
+
+        /**
+         * 画面を切り替える
+         * @param {string} screenId - 表示する画面のID（'start' | 'quiz' | 'result'）
+         */
+        function showScreen(screenId) {
+            document.querySelectorAll('.screen').forEach(el => el.classList.remove('active'));
+            document.getElementById(`screen-${screenId}`).classList.add('active');
+
+            if (screenId === 'start') {
+                updateStartScreen();
+            }
+        }
+
+        /**
+         * スタート画面の統計情報を更新する
+         */
+        function updateStartScreen() {
+            // 全体統計
+            document.getElementById('stat-total').textContent = studyData.totalAnswered;
+            const rate = studyData.totalAnswered > 0
+                ? Math.round((studyData.totalCorrect / studyData.totalAnswered) * 100)
+                : '--';
+            document.getElementById('stat-rate').textContent = rate + '%';
+
+            // 要復習数
+            const reviewCount = Object.values(studyData.questionStats).filter(s => s.reviewNeeded).length;
+            document.getElementById('stat-review').textContent = reviewCount;
+
+            // 分野別進捗の更新
+            updateFieldProgress('宅建業法', 'takken');
+            updateFieldProgress('権利関係', 'kenri');
+            updateFieldProgress('法令上の制限', 'hourei');
+            updateFieldProgress('税・その他', 'zei');
+        }
+
+        /**
+         * 分野別の進捗バーを更新する
+         * @param {string} fieldName - 分野名
+         * @param {string} elementId - HTML要素のID接尾辞
+         */
+        function updateFieldProgress(fieldName, elementId) {
+            const fieldQuestions = QUESTIONS.filter(q => q.field === fieldName);
+            const total = fieldQuestions.length;
+            // 1回以上正解した問題数
+            const correct = fieldQuestions.filter(q => {
+                const stat = studyData.questionStats[q.id];
+                return stat && stat.correct > 0;
+            }).length;
+
+            document.getElementById(`progress-${elementId}`).textContent = `${correct}/${total}問`;
+            const percentage = total > 0 ? (correct / total) * 100 : 0;
+            document.getElementById(`bar-${elementId}`).style.width = `${percentage}%`;
+        }
+
+
+        // =====================================================
+        // 🎮 クイズ制御
+        // =====================================================
+
+        /**
+         * クイズセッションを開始する
+         */
+        function startQuiz() {
+            // 出題する問題を選択（全問出題）
+            currentSession = {
+                questions: selectQuestions(QUESTIONS.length),
+                currentIndex: 0,
+                correctCount: 0,
+                answered: false
+            };
+
+            if (currentSession.questions.length === 0) {
+                alert('出題可能な問題がありません。問題データを追加してください。');
+                return;
+            }
+
+            showScreen('quiz');
+            renderQuestion();
+        }
+
+        /**
+         * 現在の問題を描画する
+         */
+        function renderQuestion() {
+            const q = currentSession.questions[currentSession.currentIndex];
+            currentSession.answered = false;
+
+            // カウンター更新
+            document.getElementById('quiz-counter').textContent =
+                `${currentSession.currentIndex + 1} / ${currentSession.questions.length}`;
+
+            // プログレスバー
+            const progress = (currentSession.currentIndex / currentSession.questions.length) * 100;
+            document.getElementById('quiz-progress').style.width = `${progress}%`;
+
+            // 分野バッジ
+            const fieldBadge = document.getElementById('quiz-field-badge');
+            fieldBadge.textContent = q.field;
+            fieldBadge.className = 'text-xs font-semibold px-3 py-1 rounded-full text-white ';
+            switch (q.field) {
+                case '宅建業法': fieldBadge.classList.add('badge-takken'); break;
+                case '権利関係': fieldBadge.classList.add('badge-kenri'); break;
+                case '法令上の制限': fieldBadge.classList.add('badge-hourei'); break;
+                case '税・その他': fieldBadge.classList.add('badge-zei'); break;
+            }
+
+            // 難易度バッジ
+            const diffBadge = document.getElementById('quiz-diff-badge');
+            diffBadge.textContent = q.difficulty;
+            diffBadge.className = 'text-xs font-medium px-2.5 py-0.5 rounded-full border ';
+            switch (q.difficulty) {
+                case '易': diffBadge.classList.add('diff-easy'); break;
+                case '標準': diffBadge.classList.add('diff-normal'); break;
+                case '難': diffBadge.classList.add('diff-hard'); break;
+            }
+
+            // 年度
+            document.getElementById('quiz-year').textContent = `${q.year}年`;
+
+            // 問題文
+            document.getElementById('quiz-question').textContent = q.question;
+
+            // 選択肢を生成
+            const optionsContainer = document.getElementById('quiz-options');
+            optionsContainer.innerHTML = '';
+            q.options.forEach((opt, index) => {
+                const btn = document.createElement('button');
+                btn.className = 'option-btn glass-light w-full text-left p-4 rounded-xl border border-white/10 flex items-start gap-3 animate-slide-in';
+                btn.style.animationDelay = `${index * 0.08}s`;
+
+                // 選択肢番号ラベル
+                const labels = ['ア', 'イ', 'ウ', 'エ'];
+                btn.innerHTML = `
+          <span class="flex-shrink-0 w-7 h-7 rounded-lg bg-white/10 flex items-center justify-center text-sm font-bold text-primary-300">${labels[index]}</span>
+          <span class="text-sm leading-relaxed">${opt}</span>
+        `;
+
+                btn.addEventListener('click', () => handleAnswer(index));
+                optionsContainer.appendChild(btn);
+            });
+
+            // 解説・次へボタンを非表示
+            document.getElementById('quiz-explanation').classList.add('hidden');
+            document.getElementById('btn-next').classList.add('hidden');
+        }
+
+        /**
+         * 回答を処理する
+         * @param {number} selectedIndex - 選択した選択肢のインデックス
+         */
+        function handleAnswer(selectedIndex) {
+            if (currentSession.answered) return;
+            currentSession.answered = true;
+
+            const q = currentSession.questions[currentSession.currentIndex];
+            const isCorrect = selectedIndex === q.correct_answer_index;
+
+            // 学習データを更新
+            if (!studyData.questionStats[q.id]) {
+                studyData.questionStats[q.id] = { correct: 0, wrong: 0, reviewNeeded: false };
+            }
+
+            studyData.totalAnswered++;
+            if (isCorrect) {
+                studyData.totalCorrect++;
+                currentSession.correctCount++;
+                studyData.questionStats[q.id].correct++;
+                // 復習フラグを解除（正解したら）
+                studyData.questionStats[q.id].reviewNeeded = false;
+            } else {
+                studyData.questionStats[q.id].wrong++;
+                // 不正解なら要復習フラグを立てる
+                studyData.questionStats[q.id].reviewNeeded = true;
+            }
+
+            saveStudyData(studyData);
+
+            // 選択肢のスタイルを更新
+            const options = document.querySelectorAll('#quiz-options .option-btn');
+            options.forEach((btn, i) => {
+                btn.classList.add('disabled');
+                if (i === q.correct_answer_index) {
+                    btn.classList.add('correct');
+                    // 正解マーク
+                    const label = btn.querySelector('span:first-child');
+                    label.innerHTML = '✓';
+                    label.classList.remove('bg-white/10', 'text-primary-300');
+                    label.classList.add('bg-emerald-500/30', 'text-emerald-400');
+                }
+                if (i === selectedIndex && !isCorrect) {
+                    btn.classList.add('incorrect');
+                    const label = btn.querySelector('span:first-child');
+                    label.innerHTML = '✗';
+                    label.classList.remove('bg-white/10', 'text-primary-300');
+                    label.classList.add('bg-red-500/30', 'text-red-400');
+                }
+            });
+
+            // 解説を表示
+            const explanationEl = document.getElementById('quiz-explanation');
+            explanationEl.classList.remove('hidden');
+
+            const resultIcon = document.getElementById('quiz-result-icon');
+            if (isCorrect) {
+                resultIcon.innerHTML = `
+          <span class="inline-flex items-center justify-center w-8 h-8 rounded-full bg-emerald-500/20">
+            <svg class="w-5 h-5 text-emerald-400" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+              <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M5 13l4 4L19 7"/>
+            </svg>
+          </span>
+          <span class="font-bold text-emerald-400">正解！</span>
+        `;
+            } else {
+                resultIcon.innerHTML = `
+          <span class="inline-flex items-center justify-center w-8 h-8 rounded-full bg-red-500/20">
+            <svg class="w-5 h-5 text-red-400" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+              <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M6 18L18 6M6 6l12 12"/>
+            </svg>
+          </span>
+          <span class="font-bold text-red-400">不正解…</span>
+          <span class="ml-auto text-xs text-amber-400 flex items-center gap-1">
+            <svg class="w-3.5 h-3.5" fill="currentColor" viewBox="0 0 24 24"><path d="M12 2L15.09 8.26L22 9.27L17 14.14L18.18 21.02L12 17.77L5.82 21.02L7 14.14L2 9.27L8.91 8.26L12 2Z"/></svg>
+            要復習に追加
+          </span>
+        `;
+            }
+
+            document.getElementById('quiz-explanation-text').textContent = q.explanation;
+
+            // 次へボタンを表示
+            const btnNext = document.getElementById('btn-next');
+            btnNext.classList.remove('hidden');
+
+            // 最後の問題なら「結果を見る」に変更
+            if (currentSession.currentIndex >= currentSession.questions.length - 1) {
+                btnNext.textContent = '📊 結果を見る';
+            } else {
+                btnNext.textContent = '次の問題へ →';
+            }
+
+            // 解説エリアまでスクロール
+            explanationEl.scrollIntoView({ behavior: 'smooth', block: 'nearest' });
+        }
+
+        /**
+         * 次の問題に進む
+         */
+        function nextQuestion() {
+            currentSession.currentIndex++;
+
+            if (currentSession.currentIndex >= currentSession.questions.length) {
+                // セッション終了 → 結果画面へ
+                showResult();
+            } else {
+                renderQuestion();
+                // 画面トップにスクロール
+                window.scrollTo({ top: 0, behavior: 'smooth' });
+            }
+        }
+
+        /**
+         * 結果画面を表示する
+         */
+        function showResult() {
+            document.getElementById('result-correct').textContent = currentSession.correctCount;
+            document.getElementById('result-total').textContent = currentSession.questions.length;
+            const rate = Math.round((currentSession.correctCount / currentSession.questions.length) * 100);
+            document.getElementById('result-rate').textContent = `${rate}%`;
+
+            showScreen('result');
+        }
+
+        /**
+         * 学習データをリセットする
+         */
+        function resetData() {
+            if (confirm('学習データをすべてリセットしますか？\nこの操作は取り消せません。')) {
+                localStorage.removeItem(STORAGE_KEY);
+                studyData = loadStudyData();
+                updateStartScreen();
+            }
+        }
+
+        // =====================================================
+        // 🚀 初期化
+        // =====================================================
+        document.addEventListener('DOMContentLoaded', () => {
+            updateStartScreen();
+        });
+    </script>
+</body>
+
+</html>
